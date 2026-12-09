@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FMS-200 Furnace Temperature Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <p class="eyebrow">IoT MONITORING SYSTEM</p>
+        <h1>FMS-200 Furnace Temperature Monitor</h1>
+        <p class="subtitle">Live temperature data from ESP32 + 4 × DS18B20</p>
+      </div>
+      <div class="connection"><span id="connectionDot"></span><span id="connectionText">Connecting...</span></div>
+    </header>
+
+    <section class="alert" id="statusAlert">Connecting to Firebase...</section>
+
+    <section class="sensor-grid" aria-label="Live sensor readings">
+      <article class="sensor-card left"><p>LEFT</p><strong id="leftValue">--.-°C</strong><small id="leftTime">Waiting for data</small></article>
+      <article class="sensor-card centre"><p>CENTRE</p><strong id="centreValue">--.-°C</strong><small id="centreTime">Waiting for data</small></article>
+      <article class="sensor-card right"><p>RIGHT</p><strong id="rightValue">--.-°C</strong><small id="rightTime">Waiting for data</small></article>
+      <article class="sensor-card middle"><p>TOP</p><strong id="middleValue">--.-°C</strong><small id="middleTime">Waiting for data</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><h2>Historical Temperature</h2><p>Temperature readings received from Firebase</p></div>
+        <span class="live-tag">LIVE</span>
+      </div>
+      <div class="chart-wrap"><canvas id="temperatureChart"></canvas></div>
+      <p class="note">The graph displays the latest 60 records available in Firebase. Google Sheets remains your long-term record.</p>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card"><span>Highest current reading</span><strong id="highestValue">--.-°C</strong><small id="highestName">No data</small></article>
+      <article class="summary-card"><span>Lowest current reading</span><strong id="lowestValue">--.-°C</strong><small id="lowestName">No data</small></article>
+      <article class="summary-card"><span>Average temperature</span><strong id="averageValue">--.-°C</strong><small>Across five sensors</small></article>
+    </section>
+
+    <footer>FMS-200 Furnace Temperature Monitoring System · ESP32 · DS18B20</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
