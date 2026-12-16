@@ -1,9 +1,9 @@
 // FMS-200 dashboard: reads the latest ESP32 records from Firebase Realtime Database.
 const FIREBASE_READINGS_URL =
-  "https://fms209-monitor-default-rtdb.asia-southeast1.firebasedatabase.app/readings.json";
+  "https://fms209-temperature-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app/readings.json";
 
-const SENSOR_NAMES = ["left", "centre", "right", "middle"];
-const DISPLAY_NAMES = { left: "Left", centre: "Centre", right: "Right", middle: "Top" };
+const SENSOR_NAMES = ["left", "centre", "right", "top"];
+const DISPLAY_NAMES = { left: "Left", centre: "Centre", right: "Right", top: "Top" };
 const MAX_POINTS = 60;
 const POLL_INTERVAL_MS = 5000;
 let chart;
@@ -63,7 +63,7 @@ function renderCurrent(record, timeLabel) {
 }
 
 function initChart() {
-  const colors = { left: "#c65d50", centre: "#3984ce", right: "#4c9560", middle: "#d59b37" };
+  const colors = { left: "#c65d50", centre: "#3984ce", right: "#4c9560", top: "#d59b37" };
   const datasets = SENSOR_NAMES.map(name => ({
     label: DISPLAY_NAMES[name], data: [], borderColor: colors[name],
     backgroundColor: colors[name], borderWidth: 2, pointRadius: 0, tension: 0.25
