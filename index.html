@@ -81,13 +81,44 @@
   <table><thead><tr><th>Time</th><th>Left (°C)</th><th>Centre (°C)</th><th>Right (°C)</th><th>Top (°C)</th></tr></thead><tbody id="latest"><tr><td colspan="5" class="empty">Waiting for readings...</td></tr></tbody></table>
 </div>
 
+<script>
+(function(){
+  function updateIndependentClock(){
+    const now=new Date();
+    const t=document.getElementById("liveTime");
+    const d=document.getElementById("liveDate");
+    if(t) t.textContent=now.toLocaleTimeString("en-GB");
+    if(d) d.textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  }
+  updateIndependentClock();
+  setInterval(updateIndependentClock,1000);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 "use strict";
+(async function startDashboard(){
+  // Some networks block cdnjs. Try jsDelivr before starting the dashboard.
+  if(typeof Chart === "undefined"){
+    await new Promise((resolve,reject)=>{
+      const fallback=document.createElement("script");
+      fallback.src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+      fallback.onload=resolve;
+      fallback.onerror=()=>reject(new Error("Chart.js could not load from either CDN"));
+      document.head.appendChild(fallback);
+    }).catch(err=>{
+      const status=document.getElementById("statusText");
+      const dot=document.getElementById("statusDot");
+      if(status) status.textContent="Dashboard library error · "+err.message;
+      if(dot) dot.className="status-dot off";
+      throw err;
+    });
+  }
 // Current project database and Google Sheet.
 const DB_URL = "https://fms209-temperature-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/19aA0_aAaGUUsZ09hRfbrYpkhf9u7-MMjcA0bDMliSIs/edit";
-const HIGH = 39, LOW = 30;\nconst ESP32_ONLINE_WINDOW_MS = 10000; // ESP32 sends readings every 2 seconds
+const HIGH = 39, LOW = 30;
+const ESP32_ONLINE_WINDOW_MS = 10000; // ESP32 sends readings every 2 seconds
 const KEYS = ["left","centre","right","top"];
 const NAME = {left:"LEFT",centre:"CENTRE",right:"RIGHT",top:"TOP"};
 const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00"];
@@ -299,8 +330,9 @@ function updateClock(){
   $("liveDate").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
 }
 setStatus(false,"Connecting to Firebase...");
-updateClock();setInterval(updateClock,1000);
+updateClock();
 load();setInterval(load,2000);
+})(); // end startDashboard
 </script>
 </body>
 </html>
