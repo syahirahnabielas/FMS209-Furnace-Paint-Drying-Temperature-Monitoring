@@ -95,10 +95,13 @@ function setRange(n, btn){ range = n; document.querySelectorAll("button").forEac
 
 async function load(){
   try{
-    const res = await fetch(`${DB_URL}/readings.json?orderBy=%22%24key%22&limitToLast=10000`);
+    const res = await fetch(`${DB_URL}/readings.json`);
     if(!res.ok) throw new Error("Firebase request failed: "+res.status);
     const data = await res.json();
-    let allRows = Object.values(data||{}).filter(r=>KEYS.every(k=>typeof r[k]==="number") && typeof r.ts==="number").sort((a,b)=>a.ts-b.ts);
+    let allRows = Object.values(data||{})
+      .filter(r=>r && KEYS.every(k=>typeof r[k]==="number") && typeof r.ts==="number")
+      .sort((a,b)=>a.ts-b.ts)
+      .slice(-10000);
     if(range > 0){
       const cutoff = Date.now() - range*60*1000;
       rows = allRows.filter(r=>r.ts >= cutoff);
@@ -107,7 +110,7 @@ async function load(){
     }
     draw();
     $("status").textContent = "● Connected to Firebase · Updated " + new Date().toLocaleTimeString();
-  }catch(e){ $("status").textContent = "· cannot reach database"; }
+  }catch(e){ $("status").textContent = "· History load error: " + (e && e.message ? e.message : e); console.error("Firebase history load failed:", e); }
 }
 
 function bucket(n){
