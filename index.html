@@ -43,7 +43,7 @@ button,.btn{padding:8px 13px;border:1px solid #34536c;border-radius:7px;backgrou
 
 <div class="box">
   <h2>Historical temperature</h2>
-  <button onclick="setRange(5,this)" class="on">5 Minutes</button><button onclick="setRange(60,this)">1 Hour</button><button onclick="setRange(360,this)">6 Hours</button><button onclick="setRange(1440,this)">24 Hours</button><button onclick="setRange(0,this)">All (max 10,000)</button>
+  <button onclick="setRange(5,this)">5 Minutes</button><button onclick="setRange(60,this)">1 Hour</button><button onclick="setRange(360,this)">6 Hours</button><button onclick="setRange(1440,this)">24 Hours</button><button onclick="setRange(0,this)" class="on">All (max 10,000)</button>
   <a class="btn g" id="sheetLink" target="_blank">Open Google Sheet</a>
   <canvas id="hist" height="110"></canvas>
   <div style="font-size:.75rem;color:#68798b">Dashed lines = limits (39°C overheat, 30°C too low). Full history is stored in Google Sheets.</div>
@@ -77,7 +77,7 @@ const KEYS = ["left","centre","right","top"];
 const NAME = {left:"Left",centre:"Centre",right:"Right",top:"Top"};
 const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00"];
 const $ = id => document.getElementById(id);
-let rows = [], range = 5;
+let rows = [], range = 0;
 $("sheetLink").href = SHEET_URL;
 
 $("cards").innerHTML = KEYS.map((k,i) => `<div class="card"><div class="n">${NAME[k]}</div><div class="v" id="v-${k}" style="color:${COLORS[i]}">--</div></div>`).join("");
@@ -86,10 +86,16 @@ const hist = new Chart($("hist"), { type:"line",
   data:{labels:[], datasets:[...KEYS.map((k,i)=>({label:NAME[k],data:[],borderColor:COLORS[i],tension:.3,pointRadius:0,borderWidth:2})),
     {label:"Overheat limit",data:[],borderColor:"#999",borderDash:[6,4],pointRadius:0,borderWidth:1},
     {label:"Low limit",data:[],borderColor:"#999",borderDash:[6,4],pointRadius:0,borderWidth:1}]},
-  options:{animation:false,scales:{y:{title:{display:true,text:"Temperature (°C)"}},x:{ticks:{maxTicksLimit:8}}}} });
+  options:{
+    animation:{duration:700,easing:"easeOutQuart"},
+    transitions:{active:{animation:{duration:250}}},
+    interaction:{intersect:false,mode:"index"},
+    elements:{line:{tension:0.28},point:{radius:0,hitRadius:8}},
+    scales:{y:{title:{display:true,text:"Temperature (°C)"}},x:{ticks:{maxTicksLimit:8}}}
+  } });
 const bar = new Chart($("bar"), { type:"bar",
   data:{labels:KEYS.map(k=>NAME[k]),datasets:[{label:"Average",data:[],backgroundColor:"#1a73e8"},{label:"Min",data:[],backgroundColor:"#90caf9"},{label:"Max",data:[],backgroundColor:"#ef5350"}]},
-  options:{animation:false,scales:{y:{title:{display:true,text:"°C"}}}} });
+  options:{animation:{duration:500,easing:"easeOutQuart"},scales:{y:{title:{display:true,text:"°C"}}}} });
 
 function setRange(n, btn){ range = n; document.querySelectorAll("button").forEach(b=>b.classList.remove("on")); btn.classList.add("on"); load(); }
 
@@ -146,8 +152,8 @@ function draw(){
     $("stats").innerHTML="";
     $("latest").innerHTML="";
     $("summary").textContent="Waiting for data in the selected time range...";
-    hist.data.labels=[]; hist.data.datasets.forEach(ds=>ds.data=[]); hist.update("none");
-    bar.data.datasets.forEach(ds=>ds.data=[]); bar.update("none");
+    hist.data.labels=[]; hist.data.datasets.forEach(ds=>ds.data=[]); hist.update();
+    bar.data.datasets.forEach(ds=>ds.data=[]); bar.update();
     $("chamber").innerHTML="";
     $("diff").innerHTML="";
     $("banner").style.display="none";
@@ -167,7 +173,7 @@ function draw(){
   hist.data.labels=d.map(r=>new Date(r.ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}));
   KEYS.forEach((k,i)=>hist.data.datasets[i].data=d.map(r=>r[k]));
   hist.data.datasets[5].data=d.map(()=>HIGH); hist.data.datasets[6].data=d.map(()=>LOW);
-  hist.update("none");
+  hist.update();
 
   // statistics
   const recent=rows.slice(-30);
@@ -175,7 +181,7 @@ function draw(){
     return {k,avg:v.reduce((a,b)=>a+b)/v.length,min:Math.min(...v),max:Math.max(...v),s:slope(rows,k),s10:slope(recent,k)};});
   $("stats").innerHTML=st.map(o=>`<tr><td><b>${NAME[o.k]}</b></td><td>${o.avg.toFixed(2)}</td><td>${o.min.toFixed(2)}</td><td>${o.max.toFixed(2)}</td><td>${(o.max-o.min).toFixed(2)}</td><td>${trendTxt(o.s)}</td><td>${trendTxt(o.s10)}</td></tr>`).join("");
 
-  bar.data.datasets[0].data=st.map(o=>o.avg); bar.data.datasets[1].data=st.map(o=>o.min); bar.data.datasets[2].data=st.map(o=>o.max); bar.update("none");
+  bar.data.datasets[0].data=st.map(o=>o.avg); bar.data.datasets[1].data=st.map(o=>o.min); bar.data.datasets[2].data=st.map(o=>o.max); bar.update();
 
   // chamber distribution
   const lo=Math.min(...st.map(o=>o.avg)), hi=Math.max(...st.map(o=>o.avg));
@@ -208,7 +214,7 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,1000);
 load();
-setInterval(load, 3000);
+setInterval(load, 3000); // refresh data every 3 seconds; chart transitions smoothly
 </script>
 </body>
 </html>
