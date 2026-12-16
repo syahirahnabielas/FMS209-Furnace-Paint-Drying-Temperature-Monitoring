@@ -5,216 +5,281 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FMS-209 Furnace Paint Drying Temperature Monitoring System</title>
 <style>
-*{box-sizing:border-box} :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#243447;background:#f3f6fa}
-body{margin:0;padding:26px 20px 40px;background:#f3f6fa;max-width:1440px;margin:auto}
-.header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 24px;margin-bottom:20px;background:linear-gradient(120deg,#ffffff,#eaf1f8);border:1px solid #d5dfeb;border-radius:16px;box-shadow:0 8px 24px #23364d12}
-.header-copy{min-width:0}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#36c5d8;margin:0 0 9px;text-transform:uppercase}
-h1{font-size:clamp(20px,3vw,30px);line-height:1.2;margin:0;color:#1c2b3a}h2{font-size:16px;letter-spacing:.2px;margin:0 0 14px;color:#243447;text-transform:uppercase}
-.sub{color:#65778b;font-size:13px;margin:8px 0 0}.clock-panel{flex:0 0 245px;text-align:right;padding:13px 17px;border:1px solid #c9d7e5;border-radius:12px;background:#f8fbff;box-shadow:inset 0 0 16px #dce8f4}
-.clock-label{color:#087f9b;font-size:10px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}.clock-time{font-size:25px;line-height:1.35;font-weight:750;letter-spacing:1px;color:#172b40;font-variant-numeric:tabular-nums}.clock-date{font-size:12px;color:#65778b}.clock-status{font-size:10px;color:#52d69a;margin-top:7px;font-weight:700;letter-spacing:.8px}
-#status{color:#65778b;font-size:12px;margin:0 0 14px}#banner{display:none;padding:12px 16px;border-radius:10px;color:#fff;margin-bottom:14px;font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:#ffffff;border:1px solid #d8e1eb;border-radius:13px;padding:17px;text-align:left;box-shadow:0 8px 22px #0003;border-top:3px solid #36c5d8}.card .n{font-size:11px;color:#65778b;text-transform:uppercase;letter-spacing:1.5px;font-weight:800}.card .v{font-size:29px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
-.box{background:#ffffff;border:1px solid #d8e1eb;border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #23364d0d;overflow-x:auto}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid2 .box{height:100%}
-table{width:100%;border-collapse:collapse;font-size:12px;color:#34465a}th,td{padding:10px 9px;border-bottom:1px solid #e1e8f0;text-align:center}th{color:#58718b;font-size:10px;text-transform:uppercase;letter-spacing:.8px}td{font-variant-numeric:tabular-nums}
-button,.btn{padding:8px 13px;border:1px solid #34536c;border-radius:7px;background:#edf2f7;cursor:pointer;margin:0 5px 7px 0;font-size:12px;text-decoration:none;color:#34465a;display:inline-block;font-weight:650}button.on{background:#087f9b;border-color:#087f9b;color:#fff}.btn.g{background:#087f65;border-color:#13a982;color:#fff}
-#chamber{display:grid;grid-template-columns:repeat(2,minmax(100px,1fr));grid-template-rows:repeat(2,92px);gap:8px;border:2px solid #c8d5e2;border-radius:10px;padding:12px;background:#f7faff}#chamber div{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:750;width:82px;height:82px;margin:auto;box-shadow:0 3px 10px #23364d20}
-#summary{line-height:1.65;background:#eef7fb;border:1px solid #cfe5ee;border-left:4px solid #16a6bb;padding:13px;border-radius:8px;font-size:13px;color:#29465a}
-@media(max-width:800px){.header{align-items:flex-start}.clock-panel{flex-basis:210px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media(max-width:560px){body{padding:12px}.header{flex-direction:column;padding:17px}.clock-panel{width:100%;text-align:left;flex-basis:auto}.cards{gap:9px}.card{padding:13px}.card .v{font-size:24px}.box{padding:14px}}
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;margin:0;padding:18px;background:#f4f6f8;color:#222;max-width:1200px;margin:auto}
+  h1{font-size:1.35rem;margin:0 0 5px} h2{font-size:1.05rem;margin:0 0 10px}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+  .sub{color:#666;font-size:.85rem;margin-top:5px}
+  .clock{text-align:right;white-space:nowrap;color:#333;font-weight:600}
+  #liveTime{font-size:1.1rem} #liveDate{font-size:.78rem;color:#777;font-weight:400;margin-top:3px}
+  #status{color:#888;font-size:.78rem;margin-top:7px}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .card{background:#fff;border-radius:10px;padding:13px;text-align:center;box-shadow:0 1px 3px #0002;border-top:3px solid var(--c)}
+  .card .n{font-size:.75rem;color:#666;text-transform:uppercase;letter-spacing:.06em}
+  .card .v{font-size:1.65rem;font-weight:bold;margin-top:5px}
+  .box{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.82rem} th,td{padding:8px 6px;border-bottom:1px solid #eee;text-align:center}
+  th{background:#f7f8fa;font-weight:600}
+  button,.btn{padding:7px 12px;border:0;border-radius:6px;background:#e0e4ea;cursor:pointer;margin:0 5px 8px 0;font-size:.82rem;text-decoration:none;color:#222;display:inline-block}
+  button.on{background:#1a73e8;color:#fff} .btn.g{background:#0f9d58;color:#fff}
+  #banner{display:none;padding:10px;border-radius:8px;color:#fff;margin-bottom:12px;font-weight:bold}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #chamber{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,76px);gap:6px;border:3px solid #555;border-radius:8px;padding:8px;background:#fafafa;min-width:230px}
+  #chamber div{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:.72rem;font-weight:bold;width:70px;height:70px;margin:auto}
+  #summary{line-height:1.55;background:#eef4ff;border-left:4px solid #1a73e8;padding:10px;border-radius:6px;font-size:.9rem}
+  .hint{font-size:.75rem;color:#888;margin-top:7px}
+  .empty{color:#888;text-align:center;padding:18px}
+  @media(max-width:700px){body{padding:12px}.header{align-items:flex-start}.clock{font-size:.9rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}h1{font-size:1.1rem}}
 </style>
 </head>
 <body>
 <header class="header">
-  <div class="header-copy">
-    <div class="eyebrow">Industrial IoT · Furnace Monitoring</div>
-    <h1>FMS-209 Furnace Paint Drying<br>Temperature Monitoring System</h1>
+  <div>
+    <h1>FMS-209 Furnace Paint Drying Temperature Monitoring System</h1>
     <div class="sub">Real-Time Temperature Monitoring · ESP32 · 4 × DS18B20 Sensors</div>
+    <div id="status">Connecting to Firebase...</div>
   </div>
-  <div class="clock-panel">
-    <div class="clock-label">Local System Time</div>
-    <div class="clock-time" id="liveClock">--:--:--</div>
-    <div class="clock-date" id="liveDate">Loading date...</div>
-    <div class="clock-status">● LIVE CLOCK</div>
+  <div class="clock">
+    <div id="liveTime">--:--:--</div>
+    <div id="liveDate">Loading date...</div>
   </div>
 </header>
-<div id="status">Connecting to Firebase...</div>
+
 <div id="banner"></div>
 <div class="cards" id="cards"></div>
 
 <div class="box">
-  <h2>Historical temperature</h2>
-  <button onclick="setRange(5,this)">5 Minutes</button><button onclick="setRange(60,this)">1 Hour</button><button onclick="setRange(360,this)">6 Hours</button><button onclick="setRange(1440,this)">24 Hours</button><button onclick="setRange(0,this)" class="on">All (max 10,000)</button>
-  <a class="btn g" id="sheetLink" target="_blank">Open Google Sheet</a>
-  <canvas id="hist" height="110"></canvas>
-  <div style="font-size:.75rem;color:#68798b">Dashed lines = limits (39°C overheat, 30°C too low). Full history is stored in Google Sheets.</div>
+  <h2>Historical Temperature</h2>
+  <div>
+    <button onclick="setRange(5,this)">5 Minutes</button>
+    <button onclick="setRange(60,this)">1 Hour</button>
+    <button onclick="setRange(360,this)">6 Hours</button>
+    <button onclick="setRange(1440,this)">24 Hours</button>
+    <button onclick="setRange(0,this)" class="on">All</button>
+    <a class="btn g" id="sheetLink" target="_blank" rel="noopener">Open Google Sheet</a>
+  </div>
+  <canvas id="hist" height="115"></canvas>
+  <div class="hint">New readings enter at the right and older readings move left. Dashed lines: high limit 39°C and low limit 30°C. The graph updates when new Firebase readings arrive.</div>
 </div>
 
-<div class="box"><h2>Temperature data analysis</h2>
+<div class="box">
+  <h2>Temperature Data Analysis</h2>
   <div id="summary">Waiting for data...</div><br>
-  <table><thead><tr><th>Position</th><th>Average °C</th><th>Min °C</th><th>Max °C</th><th>Range °C</th><th>Trend (whole period)</th><th>Trend (last 10 min)</th></tr></thead><tbody id="stats"></tbody></table>
+  <table><thead><tr><th>Position</th><th>Average °C</th><th>Min °C</th><th>Max °C</th><th>Range °C</th><th>Trend (selected period)</th><th>Trend (last 10 min)</th></tr></thead><tbody id="stats"><tr><td colspan="7" class="empty">Waiting for readings...</td></tr></tbody></table>
 </div>
 
 <div class="grid2">
-  <div class="box"><h2>Average / min / max per position</h2><canvas id="bar" height="200"></canvas></div>
-  <div class="box"><h2>Distribution in heating chamber (average)</h2><div id="chamber"></div>
-    <div style="font-size:.75rem;color:#68798b;margin-top:6px">Blue = coolest, red = hottest (relative to the 4 sensor positions).</div></div>
+  <div class="box"><h2>Average / Min / Max per Position</h2><canvas id="bar" height="210"></canvas></div>
+  <div class="box"><h2>Distribution in Heating Chamber (Average)</h2><div id="chamber"></div>
+    <div class="hint">Blue = coolest and red = hottest relative to the four sensor positions.</div></div>
 </div>
 
-<div class="box"><h2>Temperature difference between positions (average, °C)</h2>
-  <table id="diff"></table></div>
+<div class="box"><h2>Temperature Difference Between Positions (Average, °C)</h2><table id="diff"></table></div>
 
-<div class="box"><h2>Latest readings</h2>
-  <table><thead><tr><th>Time</th><th>Left</th><th>Centre</th><th>Right</th><th>Top</th></tr></thead><tbody id="latest"></tbody></table></div>
+<div class="box"><h2>Latest Readings</h2>
+  <table><thead><tr><th>Time</th><th>Left (°C)</th><th>Centre (°C)</th><th>Right (°C)</th><th>Top (°C)</th></tr></thead><tbody id="latest"><tr><td colspan="5" class="empty">Waiting for readings...</td></tr></tbody></table>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-// ====== EDIT THESE ======
-const DB_URL    = "https://fms209-temperature-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app";   // no slash at end
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/19aA0_aAaGUUsZ09hRfbrYpkhf9u7-MMjcA0bDMliSIs/edit?usp=sharing";
+"use strict";
+// Current project database and Google Sheet.
+const DB_URL = "https://fms209-temperature-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app";
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/19aA0_aAaGUUsZ09hRfbrYpkhf9u7-MMjcA0bDMliSIs/edit";
 const HIGH = 39, LOW = 30;
-
 const KEYS = ["left","centre","right","top"];
-const NAME = {left:"Left",centre:"Centre",right:"Right",top:"Top"};
+const NAME = {left:"LEFT",centre:"CENTRE",right:"RIGHT",top:"TOP"};
 const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00"];
 const $ = id => document.getElementById(id);
-let rows = [], range = 0;
+let rows = [], range = 0, lastSeenTs = 0, chartInitialised = false, chartTimes = [];
+let loading = false;
 $("sheetLink").href = SHEET_URL;
+$("cards").innerHTML = KEYS.map((k,i) => `<div class="card" style="--c:${COLORS[i]}"><div class="n">${NAME[k]}</div><div class="v" id="v-${k}" style="color:${COLORS[i]}">--</div></div>`).join("");
 
-$("cards").innerHTML = KEYS.map((k,i) => `<div class="card"><div class="n">${NAME[k]}</div><div class="v" id="v-${k}" style="color:${COLORS[i]}">--</div></div>`).join("");
+function makeChartLabel(ts){
+  return new Date(ts).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+const hist = new Chart($("hist"), {
+  type:"line",
+  data:{labels:[],datasets:[
+    ...KEYS.map((k,i)=>({label:NAME[k],data:[],borderColor:COLORS[i],backgroundColor:COLORS[i],tension:.25,pointRadius:0,pointHitRadius:8,borderWidth:2})),
+    {label:"High limit (39°C)",data:[],borderColor:"#d32f2f",borderDash:[6,4],pointRadius:0,borderWidth:1},
+    {label:"Low limit (30°C)",data:[],borderColor:"#777",borderDash:[6,4],pointRadius:0,borderWidth:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:true,animation:{duration:650,easing:"linear"},
+    interaction:{mode:"index",intersect:false},
+    scales:{y:{title:{display:true,text:"Temperature (°C)"},suggestedMin:20,suggestedMax:45},
+      x:{ticks:{maxTicksLimit:8,maxRotation:0},title:{display:true,text:"Time"}}}}
+});
+const bar = new Chart($("bar"), {
+  type:"bar",
+  data:{labels:KEYS.map(k=>NAME[k]),datasets:[
+    {label:"Average",data:[],backgroundColor:"#1a73e8"},
+    {label:"Minimum",data:[],backgroundColor:"#90caf9"},
+    {label:"Maximum",data:[],backgroundColor:"#ef5350"}
+  ]},
+  options:{responsive:true,animation:{duration:350},scales:{y:{title:{display:true,text:"Temperature (°C)"}}}}
+});
 
-const hist = new Chart($("hist"), { type:"line",
-  data:{labels:[], datasets:[...KEYS.map((k,i)=>({label:NAME[k],data:[],borderColor:COLORS[i],tension:.3,pointRadius:0,borderWidth:2})),
-    {label:"Overheat limit",data:[],borderColor:"#999",borderDash:[6,4],pointRadius:0,borderWidth:1},
-    {label:"Low limit",data:[],borderColor:"#999",borderDash:[6,4],pointRadius:0,borderWidth:1}]},
-  options:{
-    animation:{duration:700,easing:"easeOutQuart"},
-    transitions:{active:{animation:{duration:250}}},
-    interaction:{intersect:false,mode:"index"},
-    elements:{line:{tension:0.28},point:{radius:0,hitRadius:8}},
-    scales:{y:{title:{display:true,text:"Temperature (°C)"}},x:{ticks:{maxTicksLimit:8}}}
-  } });
-const bar = new Chart($("bar"), { type:"bar",
-  data:{labels:KEYS.map(k=>NAME[k]),datasets:[{label:"Average",data:[],backgroundColor:"#1a73e8"},{label:"Min",data:[],backgroundColor:"#90caf9"},{label:"Max",data:[],backgroundColor:"#ef5350"}]},
-  options:{animation:{duration:500,easing:"easeOutQuart"},scales:{y:{title:{display:true,text:"°C"}}}} });
-
-function setRange(n, btn){ range = n; document.querySelectorAll("button").forEach(b=>b.classList.remove("on")); btn.classList.add("on"); load(); }
-
+function setRange(minutes, btn){
+  range = minutes;
+  document.querySelectorAll(".box button").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  chartInitialised = false;
+  lastSeenTs = 0;
+  chartTimes = [];
+  load();
+}
+function normaliseTimestamp(value){
+  let ts = Number(value);
+  if(!Number.isFinite(ts) || ts<=0) return NaN;
+  // Accept seconds, milliseconds, or ESP32 epoch values.
+  if(ts < 1e11) ts *= 1000;
+  return ts;
+}
+function parseRows(data){
+  return Object.values(data || {}).map(r=>{
+    if(!r) return null;
+    const clean={};
+    for(const k of KEYS) clean[k]=Number(r[k]);
+    clean.ts=normaliseTimestamp(r.ts ?? r.timestamp);
+    if(!KEYS.every(k=>Number.isFinite(clean[k])) || !Number.isFinite(clean.ts)) return null;
+    return clean;
+  }).filter(Boolean).sort((a,b)=>a.ts-b.ts);
+}
 async function load(){
+  if(loading) return;
+  loading=true;
   try{
-    const res = await fetch(`${DB_URL}/readings.json`);
-    if(!res.ok) throw new Error("Firebase request failed: "+res.status);
-    const data = await res.json();
-    let allRows = Object.values(data||{}).map(r=>{
-      if(!r) return null;
-      const clean={};
-      KEYS.forEach(k=>clean[k]=Number(r[k]));
-      let stamp=Number(r.ts);
-      if(stamp>0 && stamp<1000000000000) stamp*=1000; // accept Unix seconds or milliseconds
-      clean.ts=stamp;
-      return clean;
-    }).filter(r=>r && KEYS.every(k=>Number.isFinite(r[k])) && Number.isFinite(r.ts) && r.ts>0)
-      .sort((a,b)=>a.ts-b.ts)
-      .slice(-10000);
-    if(range > 0){
-      const cutoff = Date.now() - range*60*1000;
-      rows = allRows.filter(r=>r.ts >= cutoff);
-    } else {
-      rows = allRows;
+    // Read the latest database records; filtering by time is done locally to keep
+    // the range buttons based on real elapsed time, not record count.
+    const res=await fetch(`${DB_URL}/readings.json?orderBy=%22%24key%22&limitToLast=10000`,{cache:"no-store"});
+    if(!res.ok) throw new Error("Firebase HTTP "+res.status);
+    const data=await res.json();
+    const allRows=parseRows(data);
+    const cutoff=range>0 ? Date.now()-range*60000 : 0;
+    rows=allRows.filter(r=>r.ts>=cutoff);
+    if(!allRows.length){
+      showEmpty("No valid four-sensor readings found in Firebase. Check that ESP32 is sending left, centre, right, top and ts.");
+      $("status").textContent="Connected to Firebase, but no valid readings were found.";
+      return;
+    }
+    if(!rows.length){
+      showEmpty("No readings found in the selected time range. Choose All or check that ESP32 is sending new readings.");
+      $("status").textContent="Connected to Firebase · No readings in selected range.";
+      return;
     }
     draw();
-    $("status").textContent = "● Connected to Firebase · Updated " + new Date().toLocaleTimeString();
-  }catch(e){ $("status").textContent = "· History load error: " + (e && e.message ? e.message : e); console.error("Firebase history load failed:", e); }
+    updateHistoricalChart(rows);
+    $("status").textContent="● Connected to Firebase · "+allRows.length+" records loaded · Updated "+new Date().toLocaleTimeString();
+  }catch(e){
+    $("status").textContent="● Firebase error: "+(e.message || e);
+    console.error(e);
+  }finally{loading=false;}
 }
-
-function bucket(n){
-  if(rows.length<=n) return rows;
-  const size=rows.length/n, out=[];
-  for(let i=0;i<n;i++){
-    const s=rows.slice(Math.floor(i*size),Math.floor((i+1)*size)); if(!s.length) continue;
-    const o={ts:s[Math.floor(s.length/2)].ts};
-    KEYS.forEach(k=>o[k]=s.reduce((a,r)=>a+r[k],0)/s.length); out.push(o);
-  }
-  return out;
+function showEmpty(message){
+  $("summary").textContent=message;
+  $("stats").innerHTML=`<tr><td colspan="7" class="empty">${message}</td></tr>`;
+  $("latest").innerHTML=`<tr><td colspan="5" class="empty">${message}</td></tr>`;
+  $("chamber").innerHTML="";
+  $("diff").innerHTML="";
 }
-function slope(rs,k){            // °C per minute (linear regression)
-  const n=rs.length; if(n<2) return 0;
+function slope(rs,k){
+  if(rs.length<2) return 0;
   const x=rs.map(r=>(r.ts-rs[0].ts)/60000), y=rs.map(r=>r[k]);
-  const mx=x.reduce((a,b)=>a+b)/n, my=y.reduce((a,b)=>a+b)/n; let num=0,den=0;
-  for(let i=0;i<n;i++){num+=(x[i]-mx)*(y[i]-my);den+=(x[i]-mx)**2;}
+  const mx=x.reduce((a,b)=>a+b,0)/x.length, my=y.reduce((a,b)=>a+b,0)/y.length;
+  let num=0,den=0;
+  for(let i=0;i<x.length;i++){num+=(x[i]-mx)*(y[i]-my);den+=(x[i]-mx)**2;}
   return den?num/den:0;
 }
-const trendTxt = s => s>0.1?`▲ Rising (+${s.toFixed(2)}/min)`:s<-0.1?`▼ Falling (${s.toFixed(2)}/min)`:`▶ Stable (${s.toFixed(2)}/min)`;
-const colour = t => `hsl(${220*(1-t)},75%,50%)`;
+const trendTxt=s=>s>0.1?`▲ Rising (+${s.toFixed(2)}°C/min)`:s<-.1?`▼ Falling (${s.toFixed(2)}°C/min)`:`▶ Stable (${s.toFixed(2)}°C/min)`;
+const colour=t=>`hsl(${220*(1-t)},75%,50%)`;
 
 function draw(){
-  if(!rows.length){
-    $("cards").querySelectorAll(".v").forEach(el=>el.textContent="--");
-    $("stats").innerHTML="";
-    $("latest").innerHTML="";
-    $("summary").textContent="Waiting for data in the selected time range...";
-    hist.data.labels=[]; hist.data.datasets.forEach(ds=>ds.data=[]); hist.update();
-    bar.data.datasets.forEach(ds=>ds.data=[]); bar.update();
-    $("chamber").innerHTML="";
-    $("diff").innerHTML="";
-    $("banner").style.display="none";
-    return;
-  }
   const last=rows[rows.length-1];
-  KEYS.forEach(k=>$("v-"+k).textContent=last[k].toFixed(1)+"°");
+  KEYS.forEach(k=>$("v-"+k).textContent=last[k].toFixed(1)+"°C");
+  const hot=KEYS.filter(k=>last[k]>HIGH), cold=KEYS.filter(k=>last[k]<LOW), banner=$("banner");
+  if(hot.length){banner.style.display="block";banner.style.background="#d32f2f";banner.textContent="⚠ OVERHEAT: "+hot.map(k=>NAME[k]+" "+last[k].toFixed(1)+"°C").join(", ");}
+  else if(cold.length){banner.style.display="block";banner.style.background="#1976d2";banner.textContent="⚠ BELOW "+LOW+"°C: "+cold.map(k=>NAME[k]+" "+last[k].toFixed(1)+"°C").join(", ");}
+  else banner.style.display="none";
 
-  // alert banner
-  const hot=KEYS.filter(k=>last[k]>HIGH), cold=KEYS.filter(k=>last[k]<LOW), b=$("banner");
-  if(hot.length){b.style.display="block";b.style.background="#d32f2f";b.textContent="⚠ OVERHEAT: "+hot.map(k=>NAME[k]+" "+last[k].toFixed(1)+"°C").join(", ");}
-  else if(cold.length){b.style.display="block";b.style.background="#1976d2";b.textContent="⚠ Below "+LOW+"°C: "+cold.map(k=>NAME[k]+" "+last[k].toFixed(1)+"°C").join(", ");}
-  else b.style.display="none";
+  const recentCutoff=Date.now()-10*60000;
+  const recent=rows.filter(r=>r.ts>=recentCutoff);
+  const stats=KEYS.map(k=>{
+    const v=rows.map(r=>r[k]);
+    return {k,avg:v.reduce((a,b)=>a+b,0)/v.length,min:Math.min(...v),max:Math.max(...v),s:slope(rows,k),s10:slope(recent,k)};
+  });
+  $("stats").innerHTML=stats.map(o=>`<tr><td><b>${NAME[o.k]}</b></td><td>${o.avg.toFixed(2)}</td><td>${o.min.toFixed(2)}</td><td>${o.max.toFixed(2)}</td><td>${(o.max-o.min).toFixed(2)}</td><td>${trendTxt(o.s)}</td><td>${trendTxt(o.s10)}</td></tr>`).join("");
 
-  // historical chart
-  const d=bucket(300);
-  hist.data.labels=d.map(r=>new Date(r.ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}));
-  KEYS.forEach((k,i)=>hist.data.datasets[i].data=d.map(r=>r[k]));
-  hist.data.datasets[5].data=d.map(()=>HIGH); hist.data.datasets[6].data=d.map(()=>LOW);
+  bar.data.datasets[0].data=stats.map(o=>o.avg);
+  bar.data.datasets[1].data=stats.map(o=>o.min);
+  bar.data.datasets[2].data=stats.map(o=>o.max);
+  bar.update();
+
+  const lo=Math.min(...stats.map(o=>o.avg)), hi=Math.max(...stats.map(o=>o.avg));
+  const cell={left:[1,1],centre:[1,2],right:[1,3],top:[2,2]};
+  $("chamber").innerHTML=stats.map(o=>{
+    const [r,c]=cell[o.k], t=hi>lo?(o.avg-lo)/(hi-lo):.5;
+    return `<div style="grid-row:${r};grid-column:${c};background:${colour(t)}">${NAME[o.k]}<br>${o.avg.toFixed(1)}°C</div>`;
+  }).join("");
+
+  $("diff").innerHTML="<thead><tr><th>Position</th>"+KEYS.map(k=>`<th>${NAME[k]}</th>`).join("")+"</tr></thead><tbody>"+
+    stats.map(a=>`<tr><th>${NAME[a.k]}</th>${stats.map(b=>{const d=Math.abs(a.avg-b.avg);return `<td style="background:${colour(Math.min(d/5,1))}22">${d.toFixed(2)}</td>`}).join("")}</tr>`).join("")+"</tbody>";
+
+  const hottest=stats.reduce((a,b)=>b.avg>a.avg?b:a), coolest=stats.reduce((a,b)=>b.avg<a.avg?b:a);
+  const spread=hottest.avg-coolest.avg, current=KEYS.map(k=>last[k]);
+  const currentSpread=Math.max(...current)-Math.min(...current);
+  const uniform=spread<=2?"fairly uniform (≤ 2°C)":spread<=5?"moderately uniform (2–5°C)":"not uniform (> 5°C)";
+  const meanSlope=stats.reduce((a,o)=>a+o.s,0)/stats.length;
+  const duration=(last.ts-rows[0].ts)/60000;
+  $("summary").innerHTML=`Based on <b>${rows.length}</b> readings over <b>${duration<120?duration.toFixed(0)+" minutes":(duration/60).toFixed(1)+" hours"}</b> in the selected period: the <b>hottest</b> position is <b>${NAME[hottest.k]}</b> (average ${hottest.avg.toFixed(2)}°C) and the <b>coolest</b> is <b>${NAME[coolest.k]}</b> (average ${coolest.avg.toFixed(2)}°C). Their average difference is <b>${spread.toFixed(2)}°C</b> (current difference: ${currentSpread.toFixed(2)}°C), so the chamber is <b>${uniform}</b>. Overall temperature trend: <b>${meanSlope>0.1?"rising":meanSlope<-.1?"falling":"stable"}</b> (${meanSlope.toFixed(2)}°C/min).`;
+  $("latest").innerHTML=rows.slice(-10).reverse().map(r=>`<tr><td>${new Date(r.ts).toLocaleString()}</td>${KEYS.map(k=>`<td>${r[k].toFixed(1)}</td>`).join("")}</tr>`).join("");
+}
+
+function updateHistoricalChart(currentRows){
+  // Load the selected history once, then append only genuinely new readings.
+  if(!chartInitialised){
+    const initial=currentRows.slice(-300);
+    chartTimes=initial.map(r=>r.ts);
+    hist.data.labels=initial.map(r=>makeChartLabel(r.ts));
+    KEYS.forEach((k,i)=>hist.data.datasets[i].data=initial.map(r=>r[k]));
+    hist.data.datasets[4].data=initial.map(()=>HIGH);
+    hist.data.datasets[5].data=initial.map(()=>LOW);
+    lastSeenTs=currentRows[currentRows.length-1].ts;
+    chartInitialised=true;
+  }else{
+    const newRows=currentRows.filter(r=>r.ts>lastSeenTs);
+    newRows.forEach(r=>{
+      chartTimes.push(r.ts);
+      hist.data.labels.push(makeChartLabel(r.ts));
+      KEYS.forEach((k,i)=>hist.data.datasets[i].data.push(r[k]));
+      hist.data.datasets[4].data.push(HIGH);
+      hist.data.datasets[5].data.push(LOW);
+      lastSeenTs=Math.max(lastSeenTs,r.ts);
+    });
+    if(range>0){
+      const cutoff=Date.now()-range*60000;
+      while(chartTimes.length && chartTimes[0]<cutoff){
+        chartTimes.shift();
+        hist.data.labels.shift();
+        hist.data.datasets.forEach(ds=>ds.data.shift());
+      }
+    }
+    while(chartTimes.length>300){
+      chartTimes.shift();
+      hist.data.labels.shift();
+      hist.data.datasets.forEach(ds=>ds.data.shift());
+    }
+  }
   hist.update();
-
-  // statistics
-  const recent=rows.slice(-30);
-  const st=KEYS.map(k=>{const v=rows.map(r=>r[k]);
-    return {k,avg:v.reduce((a,b)=>a+b)/v.length,min:Math.min(...v),max:Math.max(...v),s:slope(rows,k),s10:slope(recent,k)};});
-  $("stats").innerHTML=st.map(o=>`<tr><td><b>${NAME[o.k]}</b></td><td>${o.avg.toFixed(2)}</td><td>${o.min.toFixed(2)}</td><td>${o.max.toFixed(2)}</td><td>${(o.max-o.min).toFixed(2)}</td><td>${trendTxt(o.s)}</td><td>${trendTxt(o.s10)}</td></tr>`).join("");
-
-  bar.data.datasets[0].data=st.map(o=>o.avg); bar.data.datasets[1].data=st.map(o=>o.min); bar.data.datasets[2].data=st.map(o=>o.max); bar.update();
-
-  // chamber distribution
-  const lo=Math.min(...st.map(o=>o.avg)), hi=Math.max(...st.map(o=>o.avg));
-  const cell={left:"1/1",centre:"1/2",right:"2/1",top:"2/2"};   // sensor positions in the chamber
-  $("chamber").innerHTML=st.map(o=>{const [r,c]=cell[o.k].split("/");
-    return `<div style="grid-row:${r};grid-column:${c};background:${colour(hi>lo?(o.avg-lo)/(hi-lo):.5)}">${NAME[o.k]}<br>${o.avg.toFixed(1)}°</div>`}).join("");
-
-  // difference matrix
-  $("diff").innerHTML="<tr><th></th>"+KEYS.map(k=>`<th>${NAME[k]}</th>`).join("")+"</tr>"+
-    st.map(a=>`<tr><th>${NAME[a.k]}</th>${st.map(b=>{const x=Math.abs(a.avg-b.avg);return `<td style="background:${colour(Math.min(x/5,1))}33">${x.toFixed(2)}</td>`}).join("")}</tr>`).join("");
-
-  // plain-language summary
-  const hotP=st.reduce((a,b)=>b.avg>a.avg?b:a), coldP=st.reduce((a,b)=>b.avg<a.avg?b:a);
-  const spread=hotP.avg-coldP.avg, nowV=KEYS.map(k=>last[k]), nowSpread=Math.max(...nowV)-Math.min(...nowV);
-  const rating=spread<=2?"fairly uniform (≤ 2°C)":spread<=5?"moderately uniform (2–5°C)":"not uniform (> 5°C)";
-  const meanS=st.reduce((a,o)=>a+o.s,0)/KEYS.length, mins=(last.ts-rows[0].ts)/60000;
-  $("summary").innerHTML=`Based on <b>${rows.length}</b> readings over <b>${mins<120?mins.toFixed(0)+" minutes":(mins/60).toFixed(1)+" hours"}</b>:
-   the <b>hottest</b> position is <b>${NAME[hotP.k]}</b> (average ${hotP.avg.toFixed(1)}°C) and the <b>coolest</b> is <b>${NAME[coldP.k]}</b> (average ${coldP.avg.toFixed(1)}°C).
-   The average difference between them is <b>${spread.toFixed(2)}°C</b> (right now: ${nowSpread.toFixed(2)}°C), so the heating chamber is <b>${rating}</b>.
-   Overall the temperature is <b>${meanS>0.1?"rising":meanS<-0.1?"falling":"stable"}</b> (${meanS.toFixed(2)}°C/min). Right now the hottest is ${NAME[KEYS[nowV.indexOf(Math.max(...nowV))]]} and the coolest is ${NAME[KEYS[nowV.indexOf(Math.min(...nowV))]]}.`;
-
-  $("latest").innerHTML=rows.slice(-10).reverse().map(r=>`<tr><td>${new Date(r.ts).toLocaleTimeString()}</td>${KEYS.map(k=>`<td>${r[k].toFixed(1)}</td>`).join("")}</tr>`).join("");
 }
-
 function updateClock(){
-  const now = new Date();
-  $("liveClock").textContent = now.toLocaleTimeString("en-MY",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
-  $("liveDate").textContent = now.toLocaleDateString("en-MY",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  const now=new Date();
+  $("liveTime").textContent=now.toLocaleTimeString("en-GB");
+  $("liveDate").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
 }
-updateClock();
-setInterval(updateClock,1000);
-load();
-setInterval(load, 3000); // refresh data every 3 seconds; chart transitions smoothly
+updateClock();setInterval(updateClock,1000);
+load();setInterval(load,2000);
 </script>
 </body>
 </html>
