@@ -10,9 +10,9 @@
   h1{font-size:1.35rem;margin:0 0 5px} h2{font-size:1.05rem;margin:0 0 10px}
   .header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
   .sub{color:#666;font-size:.85rem;margin-top:5px}
-  .clock{text-align:right;white-space:nowrap;color:#333;font-weight:600}
+  .status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 9px;background:#9e9e9e;box-shadow:0 0 0 2px #9e9e9e22}.status-dot.on{background:#16a34a;box-shadow:0 0 0 3px #16a34a22}.status-dot.off{background:#dc2626;box-shadow:0 0 0 3px #dc262622}\n  .clock{text-align:right;white-space:nowrap;color:#333;font-weight:600}
   #liveTime{font-size:1.1rem} #liveDate{font-size:.78rem;color:#777;font-weight:400;margin-top:3px}
-  #status{color:#888;font-size:.78rem;margin-top:7px}
+  #status{color:#888;font-size:.78rem;margin-top:7px;display:flex;align-items:center;gap:7px}
   .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
   .card{background:#fff;border-radius:10px;padding:13px;text-align:center;box-shadow:0 1px 3px #0002;border-top:3px solid var(--c)}
   .card .n{font-size:.75rem;color:#666;text-transform:uppercase;letter-spacing:.06em}
@@ -37,7 +37,7 @@
   <div>
     <h1>FMS-209 Furnace Paint Drying Temperature Monitoring System</h1>
     <div class="sub">Real-Time Temperature Monitoring · ESP32 · 4 × DS18B20 Sensors</div>
-    <div id="status">Connecting to Firebase...</div>
+    <div id="status"><span id="statusDot" class="status-dot off"></span><span id="statusText">Connecting to Firebase...</span></div>
   </div>
   <div class="clock">
     <div id="liveTime">--:--:--</div>
@@ -91,6 +91,11 @@ const KEYS = ["left","centre","right","top"];
 const NAME = {left:"LEFT",centre:"CENTRE",right:"RIGHT",top:"TOP"};
 const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00"];
 const $ = id => document.getElementById(id);
+function setStatus(connected, message){
+  const dot=$("statusDot"), text=$("statusText");
+  if(dot) dot.className="status-dot "+(connected?"on":"off");
+  if(text) text.textContent=message;
+}
 let rows = [], range = 0, lastSeenTs = 0, chartInitialised = false, chartTimes = [];
 let loading = false;
 $("sheetLink").href = SHEET_URL;
@@ -171,9 +176,9 @@ async function load(){
     }
     draw();
     updateHistoricalChart(rows);
-    $("status").textContent="● Connected to Firebase · "+allRows.length+" records loaded · Updated "+new Date().toLocaleTimeString();
+    setStatus(true,"Connected to Firebase · "+allRows.length+" records loaded · Updated "+new Date().toLocaleTimeString());
   }catch(e){
-    $("status").textContent="● Firebase error: "+(e.message || e);
+    setStatus(false,"Disconnected from Firebase · "+(e.message || e));
     console.error(e);
   }finally{loading=false;}
 }
@@ -278,7 +283,7 @@ function updateClock(){
   $("liveTime").textContent=now.toLocaleTimeString("en-GB");
   $("liveDate").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
 }
-updateClock();setInterval(updateClock,1000);
+setStatus(false,"Connecting to Firebase...");\nupdateClock();setInterval(updateClock,1000);
 load();setInterval(load,2000);
 </script>
 </body>
