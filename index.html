@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FMS-209 Furnace Paint Drying Temperature Monitoring System</title>
 <style>
-*{box-sizing:border-box} :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#e5edf7;background:#081321}
-body{margin:0;padding:26px 20px 40px;background:linear-gradient(135deg,#081321 0%,#0c1b2d 55%,#10243a 100%);max-width:1440px;margin:auto}
-.header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 24px;margin-bottom:20px;background:linear-gradient(120deg,#10243a,#142f49);border:1px solid #25445f;border-radius:16px;box-shadow:0 12px 30px #0005}
+*{box-sizing:border-box} :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#243447;background:#f3f6fa}
+body{margin:0;padding:26px 20px 40px;background:#f3f6fa;max-width:1440px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 24px;margin-bottom:20px;background:linear-gradient(120deg,#ffffff,#eaf1f8);border:1px solid #d5dfeb;border-radius:16px;box-shadow:0 8px 24px #23364d12}
 .header-copy{min-width:0}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#36c5d8;margin:0 0 9px;text-transform:uppercase}
-h1{font-size:clamp(20px,3vw,30px);line-height:1.2;margin:0;color:#f4f8fc}h2{font-size:16px;letter-spacing:.2px;margin:0 0 14px;color:#eaf3fb;text-transform:uppercase}
-.sub{color:#9db2c7;font-size:13px;margin:8px 0 0}.clock-panel{flex:0 0 245px;text-align:right;padding:13px 17px;border:1px solid #2b526d;border-radius:12px;background:#091827;box-shadow:inset 0 0 20px #0e789022}
-.clock-label{color:#69d6e3;font-size:10px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}.clock-time{font-size:25px;line-height:1.35;font-weight:750;letter-spacing:1px;color:#f4fbff;font-variant-numeric:tabular-nums}.clock-date{font-size:12px;color:#9db2c7}.clock-status{font-size:10px;color:#52d69a;margin-top:7px;font-weight:700;letter-spacing:.8px}
-#status{color:#8ba6bc;font-size:12px;margin:0 0 14px}#banner{display:none;padding:12px 16px;border-radius:10px;color:#fff;margin-bottom:14px;font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:linear-gradient(145deg,#142b42,#102238);border:1px solid #27445d;border-radius:13px;padding:17px;text-align:left;box-shadow:0 8px 22px #0003;border-top:3px solid #36c5d8}.card .n{font-size:11px;color:#9db2c7;text-transform:uppercase;letter-spacing:1.5px;font-weight:800}.card .v{font-size:29px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
-.box{background:#102238;border:1px solid #25445f;border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 8px 24px #0003;overflow-x:auto}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid2 .box{height:100%}
-table{width:100%;border-collapse:collapse;font-size:12px;color:#dce7f2}th,td{padding:10px 9px;border-bottom:1px solid #254057;text-align:center}th{color:#83a8c4;font-size:10px;text-transform:uppercase;letter-spacing:.8px}td{font-variant-numeric:tabular-nums}
-button,.btn{padding:8px 13px;border:1px solid #34536c;border-radius:7px;background:#1a334b;cursor:pointer;margin:0 5px 7px 0;font-size:12px;text-decoration:none;color:#c9d9e8;display:inline-block;font-weight:650}button.on{background:#087f9b;border-color:#20b9cf;color:#fff}.btn.g{background:#087f65;border-color:#13a982;color:#fff}
-#chamber{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,75px);gap:8px;border:2px solid #41627c;border-radius:10px;padding:12px;background:#091827}#chamber div{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:750;width:72px;height:72px;margin:auto;box-shadow:0 4px 14px #0005}
-#summary{line-height:1.65;background:#0b2a40;border:1px solid #1e526b;border-left:4px solid #28bdd0;padding:13px;border-radius:8px;font-size:13px;color:#d7e7f3}
+h1{font-size:clamp(20px,3vw,30px);line-height:1.2;margin:0;color:#1c2b3a}h2{font-size:16px;letter-spacing:.2px;margin:0 0 14px;color:#243447;text-transform:uppercase}
+.sub{color:#65778b;font-size:13px;margin:8px 0 0}.clock-panel{flex:0 0 245px;text-align:right;padding:13px 17px;border:1px solid #c9d7e5;border-radius:12px;background:#f8fbff;box-shadow:inset 0 0 16px #dce8f4}
+.clock-label{color:#087f9b;font-size:10px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}.clock-time{font-size:25px;line-height:1.35;font-weight:750;letter-spacing:1px;color:#172b40;font-variant-numeric:tabular-nums}.clock-date{font-size:12px;color:#65778b}.clock-status{font-size:10px;color:#52d69a;margin-top:7px;font-weight:700;letter-spacing:.8px}
+#status{color:#65778b;font-size:12px;margin:0 0 14px}#banner{display:none;padding:12px 16px;border-radius:10px;color:#fff;margin-bottom:14px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:#ffffff;border:1px solid #d8e1eb;border-radius:13px;padding:17px;text-align:left;box-shadow:0 8px 22px #0003;border-top:3px solid #36c5d8}.card .n{font-size:11px;color:#65778b;text-transform:uppercase;letter-spacing:1.5px;font-weight:800}.card .v{font-size:29px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
+.box{background:#ffffff;border:1px solid #d8e1eb;border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #23364d0d;overflow-x:auto}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid2 .box{height:100%}
+table{width:100%;border-collapse:collapse;font-size:12px;color:#34465a}th,td{padding:10px 9px;border-bottom:1px solid #e1e8f0;text-align:center}th{color:#58718b;font-size:10px;text-transform:uppercase;letter-spacing:.8px}td{font-variant-numeric:tabular-nums}
+button,.btn{padding:8px 13px;border:1px solid #34536c;border-radius:7px;background:#edf2f7;cursor:pointer;margin:0 5px 7px 0;font-size:12px;text-decoration:none;color:#34465a;display:inline-block;font-weight:650}button.on{background:#087f9b;border-color:#087f9b;color:#fff}.btn.g{background:#087f65;border-color:#13a982;color:#fff}
+#chamber{display:grid;grid-template-columns:repeat(2,minmax(100px,1fr));grid-template-rows:repeat(2,92px);gap:8px;border:2px solid #c8d5e2;border-radius:10px;padding:12px;background:#f7faff}#chamber div{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:750;width:82px;height:82px;margin:auto;box-shadow:0 3px 10px #23364d20}
+#summary{line-height:1.65;background:#eef7fb;border:1px solid #cfe5ee;border-left:4px solid #16a6bb;padding:13px;border-radius:8px;font-size:13px;color:#29465a}
 @media(max-width:800px){.header{align-items:flex-start}.clock-panel{flex-basis:210px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media(max-width:560px){body{padding:12px}.header{flex-direction:column;padding:17px}.clock-panel{width:100%;text-align:left;flex-basis:auto}.cards{gap:9px}.card{padding:13px}.card .v{font-size:24px}.box{padding:14px}}
 </style>
@@ -46,7 +46,7 @@ button,.btn{padding:8px 13px;border:1px solid #34536c;border-radius:7px;backgrou
   <button onclick="setRange(5,this)" class="on">5 Minutes</button><button onclick="setRange(60,this)">1 Hour</button><button onclick="setRange(360,this)">6 Hours</button><button onclick="setRange(1440,this)">24 Hours</button><button onclick="setRange(0,this)">All (max 10,000)</button>
   <a class="btn g" id="sheetLink" target="_blank">Open Google Sheet</a>
   <canvas id="hist" height="110"></canvas>
-  <div style="font-size:.75rem;color:#888">Dashed lines = limits (39°C overheat, 30°C too low). Full history is stored in Google Sheets.</div>
+  <div style="font-size:.75rem;color:#68798b">Dashed lines = limits (39°C overheat, 30°C too low). Full history is stored in Google Sheets.</div>
 </div>
 
 <div class="box"><h2>Temperature data analysis</h2>
@@ -57,7 +57,7 @@ button,.btn{padding:8px 13px;border:1px solid #34536c;border-radius:7px;backgrou
 <div class="grid2">
   <div class="box"><h2>Average / min / max per position</h2><canvas id="bar" height="200"></canvas></div>
   <div class="box"><h2>Distribution in heating chamber (average)</h2><div id="chamber"></div>
-    <div style="font-size:.75rem;color:#888;margin-top:6px">Blue = coolest, red = hottest (relative to the 4 sensor positions).</div></div>
+    <div style="font-size:.75rem;color:#68798b;margin-top:6px">Blue = coolest, red = hottest (relative to the 4 sensor positions).</div></div>
 </div>
 
 <div class="box"><h2>Temperature difference between positions (average, °C)</h2>
@@ -98,8 +98,15 @@ async function load(){
     const res = await fetch(`${DB_URL}/readings.json`);
     if(!res.ok) throw new Error("Firebase request failed: "+res.status);
     const data = await res.json();
-    let allRows = Object.values(data||{})
-      .filter(r=>r && KEYS.every(k=>typeof r[k]==="number") && typeof r.ts==="number")
+    let allRows = Object.values(data||{}).map(r=>{
+      if(!r) return null;
+      const clean={};
+      KEYS.forEach(k=>clean[k]=Number(r[k]));
+      let stamp=Number(r.ts);
+      if(stamp>0 && stamp<1000000000000) stamp*=1000; // accept Unix seconds or milliseconds
+      clean.ts=stamp;
+      return clean;
+    }).filter(r=>r && KEYS.every(k=>Number.isFinite(r[k])) && Number.isFinite(r.ts) && r.ts>0)
       .sort((a,b)=>a.ts-b.ts)
       .slice(-10000);
     if(range > 0){
@@ -139,8 +146,8 @@ function draw(){
     $("stats").innerHTML="";
     $("latest").innerHTML="";
     $("summary").textContent="Waiting for data in the selected time range...";
-    hist.data.labels=[]; hist.data.datasets.forEach(ds=>ds.data=[]); hist.update();
-    bar.data.datasets.forEach(ds=>ds.data=[]); bar.update();
+    hist.data.labels=[]; hist.data.datasets.forEach(ds=>ds.data=[]); hist.update("none");
+    bar.data.datasets.forEach(ds=>ds.data=[]); bar.update("none");
     $("chamber").innerHTML="";
     $("diff").innerHTML="";
     $("banner").style.display="none";
@@ -160,7 +167,7 @@ function draw(){
   hist.data.labels=d.map(r=>new Date(r.ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}));
   KEYS.forEach((k,i)=>hist.data.datasets[i].data=d.map(r=>r[k]));
   hist.data.datasets[5].data=d.map(()=>HIGH); hist.data.datasets[6].data=d.map(()=>LOW);
-  hist.update();
+  hist.update("none");
 
   // statistics
   const recent=rows.slice(-30);
@@ -168,11 +175,11 @@ function draw(){
     return {k,avg:v.reduce((a,b)=>a+b)/v.length,min:Math.min(...v),max:Math.max(...v),s:slope(rows,k),s10:slope(recent,k)};});
   $("stats").innerHTML=st.map(o=>`<tr><td><b>${NAME[o.k]}</b></td><td>${o.avg.toFixed(2)}</td><td>${o.min.toFixed(2)}</td><td>${o.max.toFixed(2)}</td><td>${(o.max-o.min).toFixed(2)}</td><td>${trendTxt(o.s)}</td><td>${trendTxt(o.s10)}</td></tr>`).join("");
 
-  bar.data.datasets[0].data=st.map(o=>o.avg); bar.data.datasets[1].data=st.map(o=>o.min); bar.data.datasets[2].data=st.map(o=>o.max); bar.update();
+  bar.data.datasets[0].data=st.map(o=>o.avg); bar.data.datasets[1].data=st.map(o=>o.min); bar.data.datasets[2].data=st.map(o=>o.max); bar.update("none");
 
   // chamber distribution
   const lo=Math.min(...st.map(o=>o.avg)), hi=Math.max(...st.map(o=>o.avg));
-  const cell={left:"1/1",centre:"1/2",right:"1/3",top:"2/2"};   // sensor positions in the chamber
+  const cell={left:"1/1",centre:"1/2",right:"2/1",top:"2/2"};   // sensor positions in the chamber
   $("chamber").innerHTML=st.map(o=>{const [r,c]=cell[o.k].split("/");
     return `<div style="grid-row:${r};grid-column:${c};background:${colour(hi>lo?(o.avg-lo)/(hi-lo):.5)}">${NAME[o.k]}<br>${o.avg.toFixed(1)}°</div>`}).join("");
 
@@ -201,7 +208,7 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,1000);
 load();
-setInterval(load, 10000);
+setInterval(load, 3000);
 </script>
 </body>
 </html>
