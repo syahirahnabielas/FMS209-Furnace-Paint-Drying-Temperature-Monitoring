@@ -60,7 +60,7 @@
     <a class="btn g" id="sheetLink" target="_blank" rel="noopener">Open Google Sheet</a>
   </div>
   <canvas id="hist" height="115"></canvas>
-  <div class="hint">New readings enter at the right and older readings move left. Dashed lines: high limit 39°C and low limit 30°C. Live cards and graph update from the live Firebase node; permanent history records are saved every minute.</div>
+  <div class="hint">New readings enter at the right and older readings move left. Dashed lines: high limit 39°C and low limit 30°C. Live cards and graph update from the live Firebase node; permanent history records are saved every 30 seconds.</div>
 </div>
 
 <div class="box">
@@ -223,7 +223,7 @@ async function load(){
     }
 
     if(!allRows.length){
-      showEmpty("Waiting for the first one-minute historical record in Firebase. Live sensor cards can update independently.");
+      showEmpty("Waiting for the first 30-second historical record in Firebase. Live sensor cards and graph update independently every 2 seconds.");
     } else if(!rows.length){
       showEmpty("No historical readings found in the selected time range. Choose All or wait for the next saved record.");
     } else {
