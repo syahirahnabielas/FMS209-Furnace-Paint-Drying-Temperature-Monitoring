@@ -60,7 +60,7 @@
     <a class="btn g" id="sheetLink" target="_blank" rel="noopener">Open Google Sheet</a>
   </div>
   <canvas id="hist" height="115"></canvas>
-  <div class="hint">New readings enter at the right and older readings move left. Dashed lines: high limit 39°C and low limit 30°C. The graph updates when new Firebase readings arrive.</div>
+  <div class="hint">New readings enter at the right and older readings move left. Dashed lines: high limit 39°C and low limit 30°C. Live cards and graph update from the live Firebase node; permanent history records are saved every minute.</div>
 </div>
 
 <div class="box">
@@ -118,7 +118,7 @@
 const DB_URL = "https://fms209-temperature-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/19aA0_aAaGUUsZ09hRfbrYpkhf9u7-MMjcA0bDMliSIs/edit";
 const HIGH = 39, LOW = 30;
-const ESP32_ONLINE_WINDOW_MS = 10000; // ESP32 sends readings every 2 seconds
+const ESP32_ONLINE_WINDOW_MS = 10000; // live node is refreshed every 2 seconds
 const KEYS = ["left","centre","right","top"];
 const NAME = {left:"LEFT",centre:"CENTRE",right:"RIGHT",top:"TOP"};
 const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00"];
@@ -128,7 +128,7 @@ function setStatus(connected, message){
   if(dot) dot.className="status-dot "+(connected?"on":"off");
   if(text) text.textContent=message;
 }
-let rows = [], range = 0, lastSeenTs = 0, chartInitialised = false, chartTimes = [];
+let rows = [], range = 0, lastSeenTs = 0, chartInitialised = false, chartTimes = [], lastLiveTs = 0;
 let loading = false;
 $("sheetLink").href = SHEET_URL;
 $("cards").innerHTML = KEYS.map((k,i) => `<div class="card" style="--c:${COLORS[i]}"><div class="n">${NAME[k]}</div><div class="v" id="v-${k}" style="color:${COLORS[i]}">--</div></div>`).join("");
@@ -165,8 +165,11 @@ function setRange(minutes, btn){
   chartInitialised = false;
   lastSeenTs = 0;
   chartTimes = [];
+  lastLiveTs = 0;
   load();
 }
+// Expose the range handler for the HTML buttons' inline onclick attributes.
+window.setRange = setRange;
 function normaliseTimestamp(value){
   let ts = Number(value);
   if(!Number.isFinite(ts) || ts<=0) return NaN;
@@ -188,40 +191,52 @@ async function load(){
   if(loading) return;
   loading=true;
   try{
-    // Read the latest database records; filtering by time is done locally to keep
-    // the range buttons based on real elapsed time, not record count.
     const controller=new AbortController();
     const timeoutId=setTimeout(()=>controller.abort(),12000);
-    let res;
+    let historyRes, liveRes;
     try{
-      res=await fetch(`${DB_URL}/readings.json`,{cache:"no-store",signal:controller.signal});
-    } finally {
-      clearTimeout(timeoutId);
-    }
-    if(!res.ok) throw new Error("Firebase HTTP "+res.status);
-    const data=await res.json();
-    const allRows=parseRows(data).slice(-10000);
+      [historyRes, liveRes]=await Promise.all([
+        fetch(`${DB_URL}/readings.json`,{cache:"no-store",signal:controller.signal}),
+        fetch(`${DB_URL}/live.json`,{cache:"no-store",signal:controller.signal})
+      ]);
+    } finally { clearTimeout(timeoutId); }
+    if(!historyRes.ok) throw new Error("Firebase history HTTP "+historyRes.status);
+    if(!liveRes.ok) throw new Error("Firebase live HTTP "+liveRes.status);
+    const [historyData, liveData]=await Promise.all([historyRes.json(),liveRes.json()]);
+    const allRows=parseRows(historyData).slice(-10000);
+    const live = liveData ? {left:Number(liveData.left),centre:Number(liveData.centre),right:Number(liveData.right),top:Number(liveData.top),ts:normaliseTimestamp(liveData.ts ?? liveData.timestamp)} : null;
+    const validLive = live && KEYS.every(k=>Number.isFinite(live[k])) && Number.isFinite(live.ts);
+    const currentLive = validLive ? live : null;
     const cutoff=range>0 ? Date.now()-range*60000 : 0;
     rows=allRows.filter(r=>r.ts>=cutoff);
+
+    if(currentLive){
+      KEYS.forEach(k=>$("v-"+k).textContent=currentLive[k].toFixed(1)+"°C");
+      const hot=KEYS.filter(k=>currentLive[k]>HIGH), cold=KEYS.filter(k=>currentLive[k]<LOW), banner=$("banner");
+      if(hot.length){banner.style.display="block";banner.style.background="#d32f2f";banner.textContent="⚠ OVERHEAT: "+hot.map(k=>NAME[k]+" "+currentLive[k].toFixed(1)+"°C").join(", ");}
+      else if(cold.length){banner.style.display="block";banner.style.background="#1976d2";banner.textContent="⚠ BELOW "+LOW+"°C: "+cold.map(k=>NAME[k]+" "+currentLive[k].toFixed(1)+"°C").join(", ");}
+      else banner.style.display="none";
+      if(currentLive.ts>lastLiveTs){
+        appendLiveChartPoint(currentLive);
+        lastLiveTs=currentLive.ts;
+      }
+    }
+
     if(!allRows.length){
-      showEmpty("No valid four-sensor readings found in Firebase. Check that ESP32 is sending left, centre, right, top and ts.");
-      setStatus(false,"Firebase Connected · ESP32 Offline · No valid sensor readings found.");
-      return;
-    }
-    if(!rows.length){
-      showEmpty("No readings found in the selected time range. Choose All or check that ESP32 is sending new readings.");
-      setStatus(false,"Firebase Connected · ESP32 status unknown · No readings in selected range.");
-      return;
-    }
-    draw();
-    updateHistoricalChart(rows);
-    const latestTs = allRows[allRows.length-1].ts;
-    const ageMs = Date.now() - latestTs;
-    if(ageMs >= 0 && ageMs <= ESP32_ONLINE_WINDOW_MS){
-      setStatus(true,"Connected to Firebase · ESP32 Online · "+allRows.length+" records loaded · Updated "+new Date().toLocaleTimeString());
+      showEmpty("Waiting for the first one-minute historical record in Firebase. Live sensor cards can update independently.");
+    } else if(!rows.length){
+      showEmpty("No historical readings found in the selected time range. Choose All or wait for the next saved record.");
     } else {
-      const ageSec = Math.max(0,Math.round(ageMs/1000));
-      setStatus(false,"Firebase Connected · ESP32 Offline · Last reading "+ageSec+"s ago");
+      draw();
+      // Draw uses saved history for statistics, chamber averages and Latest Readings.
+    }
+
+    const liveAge=currentLive ? Date.now()-currentLive.ts : Infinity;
+    if(currentLive && liveAge>=0 && liveAge<=ESP32_ONLINE_WINDOW_MS){
+      setStatus(true,"Connected to Firebase · ESP32 Online · Live updated "+new Date(currentLive.ts).toLocaleTimeString());
+    } else {
+      const ageSec=Number.isFinite(liveAge)?Math.max(0,Math.round(liveAge/1000)):"unknown";
+      setStatus(false,"Firebase Connected · ESP32 Offline · Last live update "+ageSec+"s ago");
     }
   }catch(e){
     setStatus(false,(e.name==="AbortError"?"Firebase request timed out":"Disconnected from Firebase")+" · "+(e.message || e));
@@ -248,11 +263,6 @@ const colour=t=>`hsl(${220*(1-t)},75%,50%)`;
 
 function draw(){
   const last=rows[rows.length-1];
-  KEYS.forEach(k=>$("v-"+k).textContent=last[k].toFixed(1)+"°C");
-  const hot=KEYS.filter(k=>last[k]>HIGH), cold=KEYS.filter(k=>last[k]<LOW), banner=$("banner");
-  if(hot.length){banner.style.display="block";banner.style.background="#d32f2f";banner.textContent="⚠ OVERHEAT: "+hot.map(k=>NAME[k]+" "+last[k].toFixed(1)+"°C").join(", ");}
-  else if(cold.length){banner.style.display="block";banner.style.background="#1976d2";banner.textContent="⚠ BELOW "+LOW+"°C: "+cold.map(k=>NAME[k]+" "+last[k].toFixed(1)+"°C").join(", ");}
-  else banner.style.display="none";
 
   const recentCutoff=Date.now()-10*60000;
   const recent=rows.filter(r=>r.ts>=recentCutoff);
@@ -287,40 +297,35 @@ function draw(){
   $("latest").innerHTML=rows.slice(-10).reverse().map(r=>`<tr><td>${new Date(r.ts).toLocaleString()}</td>${KEYS.map(k=>`<td>${r[k].toFixed(1)}</td>`).join("")}</tr>`).join("");
 }
 
-function updateHistoricalChart(currentRows){
-  // Load the selected history once, then append only genuinely new readings.
+function appendLiveChartPoint(live){
+  // Live chart points are refreshed every 2 seconds; /readings remains the one-minute archive.
   if(!chartInitialised){
-    const initial=currentRows.slice(-300);
+    const initial=rows.slice(-300);
     chartTimes=initial.map(r=>r.ts);
     hist.data.labels=initial.map(r=>makeChartLabel(r.ts));
     KEYS.forEach((k,i)=>hist.data.datasets[i].data=initial.map(r=>r[k]));
     hist.data.datasets[4].data=initial.map(()=>HIGH);
     hist.data.datasets[5].data=initial.map(()=>LOW);
-    lastSeenTs=currentRows[currentRows.length-1].ts;
+    lastSeenTs=initial.length?initial[initial.length-1].ts:0;
     chartInitialised=true;
-  }else{
-    const newRows=currentRows.filter(r=>r.ts>lastSeenTs);
-    newRows.forEach(r=>{
-      chartTimes.push(r.ts);
-      hist.data.labels.push(makeChartLabel(r.ts));
-      KEYS.forEach((k,i)=>hist.data.datasets[i].data.push(r[k]));
-      hist.data.datasets[4].data.push(HIGH);
-      hist.data.datasets[5].data.push(LOW);
-      lastSeenTs=Math.max(lastSeenTs,r.ts);
-    });
-    if(range>0){
-      const cutoff=Date.now()-range*60000;
-      while(chartTimes.length && chartTimes[0]<cutoff){
-        chartTimes.shift();
-        hist.data.labels.shift();
-        hist.data.datasets.forEach(ds=>ds.data.shift());
-      }
-    }
-    while(chartTimes.length>300){
-      chartTimes.shift();
-      hist.data.labels.shift();
+  }
+  if(live.ts<=lastSeenTs) return;
+  chartTimes.push(live.ts);
+  hist.data.labels.push(makeChartLabel(live.ts));
+  KEYS.forEach((k,i)=>hist.data.datasets[i].data.push(live[k]));
+  hist.data.datasets[4].data.push(HIGH);
+  hist.data.datasets[5].data.push(LOW);
+  lastSeenTs=live.ts;
+  if(range>0){
+    const cutoff=Date.now()-range*60000;
+    while(chartTimes.length && chartTimes[0]<cutoff){
+      chartTimes.shift(); hist.data.labels.shift();
       hist.data.datasets.forEach(ds=>ds.data.shift());
     }
+  }
+  while(chartTimes.length>300){
+    chartTimes.shift(); hist.data.labels.shift();
+    hist.data.datasets.forEach(ds=>ds.data.shift());
   }
   hist.update();
 }
